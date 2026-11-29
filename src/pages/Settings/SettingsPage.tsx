@@ -12,6 +12,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
+
+// Saving account details and changing the password need backend endpoints
+// that do not exist yet. Until they do, both forms are switched off so the
+// page never claims a save that did not happen.
+const SAVING_ENABLED = false;
+const SAVING_NOTICE = 'Editing is coming soon. Changes here are not saved yet.';
+
 export const SettingsPage: React.FC = () => {
   const { user, updateProfile } = useAuth();
 
@@ -40,6 +47,7 @@ export const SettingsPage: React.FC = () => {
 
   const handleSaveAccount = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!SAVING_ENABLED) return;
     updateProfile({ name, email, institution });
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 2500);
@@ -47,6 +55,7 @@ export const SettingsPage: React.FC = () => {
 
   const handleUpdatePassword = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!SAVING_ENABLED) return;
     if (!currentPass || !newPass) {
       setSecurityMessage('Please fill all password fields.');
       return;
@@ -141,6 +150,12 @@ export const SettingsPage: React.FC = () => {
             )}
           </div>
 
+           {!SAVING_ENABLED && (
+            <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              {SAVING_NOTICE}
+            </div>
+          )}
+
           <form onSubmit={handleSaveAccount} className="space-y-4 max-w-xl">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
@@ -207,6 +222,11 @@ export const SettingsPage: React.FC = () => {
               {securityMessage}
             </div>
           )}
+                    {!SAVING_ENABLED && (
+            <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              {SAVING_NOTICE}
+            </div>
+          )}
 
           <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-xl">
             <div>
@@ -252,7 +272,8 @@ export const SettingsPage: React.FC = () => {
             <div className="pt-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#142D4E] hover:bg-[#1a3860] rounded-lg shadow-sm transition-colors"
+                disabled={!SAVING_ENABLED}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#142D4E] hover:bg-[#1a3860] rounded-lg shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Save New Password</span>

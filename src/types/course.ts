@@ -40,14 +40,6 @@ export interface BackendCourseDetail extends BackendCourse {
   is_enrolled: boolean;
 }
 
-export interface BackendEnrollment {
-  id: number;
-  course: BackendCourse;
-  enrolled_at: string;
-  total_lessons: number;
-  completed_lessons: number;
-  progress_percent: number;
-}
 
 export interface BackendEnrollment {
   id: number;
