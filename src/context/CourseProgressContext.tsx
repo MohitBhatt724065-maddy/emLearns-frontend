@@ -1,105 +1,90 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { COURSES, Course } from '../data/mockData';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+import { useAuth } from './AuthContext';
+import courseService from '../services/courseService';
+import type { BackendEnrollment } from '../types/course';
 
 interface CourseProgressContextType {
+  enrollments: BackendEnrollment[];
   enrolledCourseIds: string[];
-  completedLessonIds: string[];
-  enrollInCourse: (courseId: string) => void;
-  unenrollFromCourse: (courseId: string) => void;
-  isEnrolled: (courseId: string) => boolean;
-  markLessonComplete: (lessonId: string) => void;
-  markLessonIncomplete: (lessonId: string) => void;
-  isLessonCompleted: (lessonId: string) => boolean;
-  getCourseProgressPercent: (course: Course) => number;
+  isLoading: boolean;
+  isEnrolled: (courseId: string | number) => boolean;
+  enrollInCourse: (courseId: string | number) => Promise<void>;
+  refreshEnrollments: () => Promise<void>;
+  completedCoursesCount: number;
   totalCompletedCoursesCount: number;
-  totalStudyHours: number;
+  getCourseProgressPercent: (course: { id: string | number }) => number;
 }
 
-const CourseProgressContext = createContext<CourseProgressContextType | undefined>(undefined);
+const CourseProgressContext = createContext<CourseProgressContextType | undefined>(
+  undefined
+);
 
-export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('emlearns_enrolled_courses');
-    return saved ? JSON.parse(saved) : ['course-1', 'course-2', 'course-3', 'course-5'];
-  });
+export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { isAuthenticated } = useAuth();
+  const [enrollments, setEnrollments] = useState<BackendEnrollment[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('emlearns_completed_lessons');
-    return saved ? JSON.parse(saved) : ['les-1-1', 'les-2-1', 'les-3-1', 'les-5-1'];
-  });
+  const refreshEnrollments = useCallback(async () => {
+    if (!isAuthenticated) {
+      setEnrollments([]);
+      return;
+    }
+    try {
+      setIsLoading(true);
+      const data = await courseService.getMyEnrollments();
+      setEnrollments(data);
+    } catch (error) {
+      console.error('Failed to load enrollments:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    localStorage.setItem('emlearns_enrolled_courses', JSON.stringify(enrolledCourseIds));
-  }, [enrolledCourseIds]);
+    refreshEnrollments();
+  }, [refreshEnrollments]);
 
-  useEffect(() => {
-    localStorage.setItem('emlearns_completed_lessons', JSON.stringify(completedLessonIds));
-  }, [completedLessonIds]);
+  const isEnrolled = (courseId: string | number) =>
+    enrollments.some((e) => String(e.course.id) === String(courseId));
 
-  const enrollInCourse = (courseId: string) => {
-    setEnrolledCourseIds((prev) => (prev.includes(courseId) ? prev : [...prev, courseId]));
+  const enrollInCourse = async (courseId: string | number) => {
+    await courseService.enroll(Number(courseId));
+    await refreshEnrollments();
   };
 
-  const unenrollFromCourse = (courseId: string) => {
-    setEnrolledCourseIds((prev) => prev.filter((id) => id !== courseId));
+  const enrolledCourseIds = enrollments.map((e) => String(e.course.id));
+
+  const getCourseProgressPercent = (course: { id: string | number }) => {
+    const enrollment = enrollments.find(
+      (e) => String(e.course.id) === String(course.id)
+    );
+    return enrollment?.progress_percent ?? 0;
   };
 
-  const isEnrolled = (courseId: string) => {
-    return enrolledCourseIds.includes(courseId);
-  };
-
-  const markLessonComplete = (lessonId: string) => {
-    setCompletedLessonIds((prev) => (prev.includes(lessonId) ? prev : [...prev, lessonId]));
-  };
-
-  const markLessonIncomplete = (lessonId: string) => {
-    setCompletedLessonIds((prev) => prev.filter((id) => id !== lessonId));
-  };
-
-  const isLessonCompleted = (lessonId: string) => {
-    return completedLessonIds.includes(lessonId);
-  };
-
-  const getCourseProgressPercent = (course: Course): number => {
-    let total = 0;
-    let completed = 0;
-
-    course.modules.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        total += 1;
-        if (completedLessonIds.includes(l.id)) {
-          completed += 1;
-        }
-      });
-    });
-
-    if (total === 0) return 0;
-    return Math.round((completed / total) * 100);
-  };
-
-  // Calculate completed courses count
-  const totalCompletedCoursesCount = COURSES.filter((course) => {
-    if (!enrolledCourseIds.includes(course.id)) return false;
-    const progress = getCourseProgressPercent(course);
-    return progress === 100;
-  }).length;
-
-  const totalStudyHours = Math.round(completedLessonIds.length * 0.75 * 10) / 10 + 38.5;
+  const completedCoursesCount = enrollments.filter(
+    (e) => e.total_lessons > 0 && e.progress_percent === 100
+  ).length;
 
   return (
     <CourseProgressContext.Provider
       value={{
+        enrollments,
         enrolledCourseIds,
-        completedLessonIds,
-        enrollInCourse,
-        unenrollFromCourse,
+        isLoading,
         isEnrolled,
-        markLessonComplete,
-        markLessonIncomplete,
-        isLessonCompleted,
+        enrollInCourse,
+        refreshEnrollments,
+        completedCoursesCount,
+        totalCompletedCoursesCount: completedCoursesCount,
         getCourseProgressPercent,
-        totalCompletedCoursesCount,
-        totalStudyHours,
       }}
     >
       {children}
