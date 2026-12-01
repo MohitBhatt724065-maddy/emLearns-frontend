@@ -137,6 +137,22 @@ export const AssessmentTakingPage: React.FC = () => {
     setFlaggedQuestions((prev) => (prev.includes(qId) ? prev.filter((x) => x !== qId) : [...prev, qId]));
   };
 
+    // Manual submit asks first if questions are unanswered.
+  // (When the timer runs out, the quiz is submitted without asking.)
+  const handleSubmitClick = () => {
+    if (!quiz) return;
+    const unanswered = quiz.questions.length - Object.keys(answersRef.current).length;
+    if (
+      unanswered > 0 &&
+      !window.confirm(
+        `You have ${unanswered} unanswered question${unanswered === 1 ? '' : 's'}. ` +
+          'Unanswered questions count as wrong. Submit anyway?'
+      )
+    ) {
+      return;
+    }
+    void handleSubmitExam();
+  };
   const handleRetake = () => {
     if (!quiz) return;
     answersRef.current = {};
@@ -517,7 +533,7 @@ export const AssessmentTakingPage: React.FC = () => {
 
         {isLastQuestion ? (
           <button
-            onClick={() => void handleSubmitExam()}
+            onClick={handleSubmitClick}
             disabled={isSubmitting}
             className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-colors disabled:opacity-60"
           >
