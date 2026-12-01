@@ -5,6 +5,7 @@ import {
   Compass,
   GraduationCap,
   ClipboardCheck,
+  BarChart3,
   UserCircle2,
   LogOut,
   ChevronLeft,
@@ -40,6 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { label: 'Explore Courses', path: '/courses', icon: Compass },
     { label: 'My Learning', path: '/my-learning', icon: GraduationCap },
     { label: 'Quizzes', path: '/assessments', icon: ClipboardCheck },
+    { label: 'Performance', path: '/performance', icon: BarChart3 },
     { label: 'Profile', path: '/profile', icon: UserCircle2 },
   ];
 

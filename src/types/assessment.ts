@@ -61,3 +61,19 @@ export interface QuestionReview {
 export interface AttemptResult extends AttemptSummary {
   review: QuestionReview[];
 }
+
+
+export type MasteryStatus = 'strong' | 'developing' | 'needs_work' | 'not_enough_data';
+
+// One row of GET /topic-mastery/ (weakest topic first).
+export interface TopicMastery {
+  topic_id: number;
+  topic: string;
+  course_id: number;
+  course_title: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  status: MasteryStatus;
+  last_answered: string;
+}

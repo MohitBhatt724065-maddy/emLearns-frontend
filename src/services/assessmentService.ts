@@ -6,6 +6,7 @@ import type {
   QuizAnswers,
   QuizDetail,
   QuizSummary,
+  TopicMastery,
 } from '../types/assessment';
 
 /** Turn an API error into a sentence a student can read. */
@@ -54,6 +55,12 @@ export const assessmentService = {
 
   async getAttempt(id: number): Promise<AttemptResult> {
     const res = await apiClient.get<AttemptResult>(`/attempts/${id}/`);
+    return res.data;
+  },
+  async getTopicMastery(courseId?: number): Promise<TopicMastery[]> {
+    const res = await apiClient.get<TopicMastery[]>('/topic-mastery/', {
+      params: courseId ? { course: courseId } : undefined,
+    });
     return res.data;
   },
 };
