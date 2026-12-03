@@ -77,3 +77,19 @@ export interface TopicMastery {
   status: MasteryStatus;
   last_answered: string;
 }
+
+// One item of GET /recommendations/: a lesson to study next, and why.
+export interface Recommendation {
+  topic_id: number;
+  topic: string;
+  accuracy: number;
+  status: MasteryStatus;
+  lesson_id: number;
+  lesson_title: string;
+  module_title: string;
+  course_id: number;
+  course_title: string;
+  is_enrolled: boolean;
+  is_review: boolean;
+  reason: string;
+}

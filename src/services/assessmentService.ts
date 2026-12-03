@@ -6,6 +6,7 @@ import type {
   QuizAnswers,
   QuizDetail,
   QuizSummary,
+  Recommendation,
   TopicMastery,
 } from '../types/assessment';
 
@@ -61,6 +62,12 @@ export const assessmentService = {
     const res = await apiClient.get<TopicMastery[]>('/topic-mastery/', {
       params: courseId ? { course: courseId } : undefined,
     });
+    return res.data;
+  },
+
+  /** Up to 3 lessons to study next, based on the weakest topics. */
+  async getRecommendations(): Promise<Recommendation[]> {
+    const res = await apiClient.get<Recommendation[]>('/recommendations/');
     return res.data;
   },
 };
