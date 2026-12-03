@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, CheckCircle2, Play, GraduationCap } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCourseProgress } from '../../context/CourseProgressContext';
+import RecommendationsCard from '../../components/dashboard/RecommendationsCard';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -106,6 +107,8 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      <RecommendationsCard />
     </div>
   );
 };
